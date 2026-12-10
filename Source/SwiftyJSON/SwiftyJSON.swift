@@ -123,8 +123,9 @@ public struct JSON: @unchecked Sendable {
 	 - returns: the created JSON object
 	*/
 	public init(parseJSON jsonString: String) {
-		if let data = jsonString.data(using: .utf8) {
-			self.init(data)
+		if let data = jsonString.data(using: .utf8),
+			let object = try? JSONSerialization.jsonObject(with: data, options: .fragmentsAllowed) {
+			self.init(jsonObject: object)
 		} else {
 			self.init(NSNull())
 		}

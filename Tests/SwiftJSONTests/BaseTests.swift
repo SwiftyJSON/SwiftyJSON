@@ -47,6 +47,29 @@ class BaseTests: XCTestCase {
         super.tearDown()
     }
 
+    func testParseJSONFragments() {
+        // Top-level fragments are valid JSON (RFC 8259) and must not be silently
+        // discarded as null by `init(parseJSON:)`.
+        let boolJSON = JSON(parseJSON: "true")
+        XCTAssertEqual(boolJSON.type, .bool)
+        XCTAssertEqual(boolJSON.bool, true)
+
+        let numberJSON = JSON(parseJSON: "42")
+        XCTAssertEqual(numberJSON.type, .number)
+        XCTAssertEqual(numberJSON.int, 42)
+
+        let stringJSON = JSON(parseJSON: "\"hello\"")
+        XCTAssertEqual(stringJSON.type, .string)
+        XCTAssertEqual(stringJSON.string, "hello")
+
+        // Objects and arrays must keep parsing as before.
+        XCTAssertEqual(JSON(parseJSON: "{\"a\": 1}")["a"].int, 1)
+        XCTAssertEqual(JSON(parseJSON: "[10, 20]")[1].int, 20)
+
+        // Genuinely invalid input still yields a null JSON.
+        XCTAssertEqual(JSON(parseJSON: "not json").type, .null)
+    }
+
     func testInit() {
         guard let json0 = try? JSON(data: self.testData) else {
             XCTFail("Unable to parse testData")

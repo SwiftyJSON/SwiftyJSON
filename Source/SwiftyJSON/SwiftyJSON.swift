@@ -649,7 +649,7 @@ extension JSON: Swift.RawRepresentable {
                 return nil
             }
         case .string: return rawString
-        case .number: return rawNumber.stringValue
+        case .number: return rawNumber.doubleValue.isFinite ? rawNumber.stringValue : nil
         case .bool:   return rawBool.description
         case .null:   return "null"
         default:      return nil

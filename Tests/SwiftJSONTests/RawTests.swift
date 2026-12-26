@@ -79,6 +79,27 @@ class RawTests: XCTestCase {
         XCTAssertEqual(json.rawString(), "123456789.123")
     }
 
+    func testRawStringRejectsNonFiniteNumbers() {
+        let numbers: [Any] = [
+            Double.nan, Double.infinity, -Double.infinity,
+            Float.nan, NSNumber(value: Float.infinity), NSDecimalNumber.notANumber
+        ]
+        for number in numbers {
+            XCTAssertNil(JSON(number).rawString())
+        }
+    }
+
+    func testRawStringRejectsNestedNonFiniteNumbersWhenCastingNilToNull() {
+        XCTAssertNil(JSON(["values": [Double.infinity]]).rawString([.castNilToNSNull: true]))
+        XCTAssertNil(JSON([["value": Float.nan]]).rawString([.castNilToNSNull: true]))
+    }
+
+    func testRawStringPreservesFiniteNumberPrecision() {
+        let decimal = NSDecimalNumber(string: "1000000000000000000000000000.1")
+        XCTAssertEqual(JSON(decimal).rawString(), decimal.stringValue)
+        XCTAssertEqual(JSON(UInt64.max).rawString(), String(UInt64.max))
+    }
+
     func testBool() {
         let json: JSON = true
         XCTAssertEqual(json.rawString(), "true")

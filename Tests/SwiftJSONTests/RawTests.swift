@@ -43,6 +43,17 @@ class RawTests: XCTestCase {
         } catch _ {}
     }
 
+    func testRawDataWithFragmentsAllowed() {
+        let cases: [(JSON, String)] = [("hello", "\"hello\""), (42, "42"), (true, "true"), (.null, "null")]
+        for (value, expected) in cases {
+            XCTAssertEqual(try value.rawData(options: .fragmentsAllowed), Data(expected.utf8))
+            XCTAssertThrowsError(try value.rawData())
+        }
+        XCTAssertThrowsError(try JSON(Double.infinity).rawData(options: .fragmentsAllowed)) { error in
+            XCTAssertEqual(error as? SwiftyJSONError, .invalidJSON)
+        }
+    }
+
     func testArray() {
         let json: JSON = [1, "2", 3.12, NSNull(), true, ["name": "Jack"]]
         let data: Data?

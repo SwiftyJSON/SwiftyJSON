@@ -553,11 +553,19 @@ extension JSON: Swift.RawRepresentable {
     }
 
     public func rawData(options opt: JSONSerialization.WritingOptions = JSONSerialization.WritingOptions(rawValue: 0)) throws -> Data {
-        guard JSONSerialization.isValidJSONObject(object) else {
+        let value = object
+        let validationObject: Any
+        if opt.contains(.fragmentsAllowed), [.string, .number, .bool, .null].contains(type) {
+            // isValidJSONObject requires a container, even when writing a single JSON value.
+            validationObject = [value]
+        } else {
+            validationObject = value
+        }
+        guard JSONSerialization.isValidJSONObject(validationObject) else {
             throw SwiftyJSONError.invalidJSON
         }
 
-        return try JSONSerialization.data(withJSONObject: object, options: opt)
+        return try JSONSerialization.data(withJSONObject: value, options: opt)
 	}
 
 	public func rawString(_ encoding: String.Encoding = .utf8, options opt: JSONSerialization.WritingOptions = .prettyPrinted) -> String? {
